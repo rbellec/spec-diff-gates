@@ -143,7 +143,7 @@ def build_svg():
         ),
         draw_panel(
             ox=378, oy=78,
-            title="2. Formalization Trap: Joint Blockage (Z3: 767 ms)",
+            title="2. Formalization Split: Joint Blockage (Z3: 767 ms)",
             subtitle="wFO@h4: arm h3 friendly-blocked, bent arm f5 enemy-blocked",
             highlights={"h4": "#dbeafe", "h3": "#fef3c7", "f4": "#fee2e2", "g2": "#dcfce7"},
             arrows=[
@@ -152,8 +152,8 @@ def build_svg():
                 (["h3", "g2"], "#16a34a", ""),
             ],
             pieces={"h4": ("W", "FO"), "h3": ("W", "P"), "f4": ("B", "P"), "h5": ("B", "FO")},
-            verdict1="✗ Naive 'remove-enemy' test (f4 opens f5): ENDS (BUG)",
-            verdict2="✓ Strict ¬M(∅, E) (wP h3→g2 frees h4→h3): CONTINUES",
+            verdict1="Reading A ('removing enemy unblocks f5'): GAME ENDS",
+            verdict2="Reading B ('still blocked ignoring friendly'): CONTINUES",
         ),
         "</svg>",
     ]

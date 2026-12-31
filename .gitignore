@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+*.smt2
+.DS_Store
