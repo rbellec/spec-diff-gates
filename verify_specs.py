@@ -171,7 +171,7 @@ def run_z3(extra_assertions: list[str], label: str) -> None:
                 idx = int(parts[0].split("_")[1])
                 pieces.append((idx_to_sq(idx), names[int(parts[1])]))
     print(f"\n=== {label} ===")
-    print(f"  Z3: {status} in {dt:.0f} ms | Minimal witness ({len(pieces)} pieces): {pieces}")
+    print(f"  Z3: {status} in {dt:.0f} ms | Witness ({len(pieces)} pieces): {pieces}")
     for sq, kind in pieces:
         idx = sq_to_idx(sq)
         arms_str = [
@@ -183,6 +183,8 @@ def run_z3(extra_assertions: list[str], label: str) -> None:
 
 def check_smt_divergences() -> None:
     total_pieces = "(+ " + " ".join(f"(ite (> p_{s} 0) 1 0)" for s in range(64)) + ")"
+    # Pedagogical readability filters: select 4-piece examples using a Field Officer
+    # off the home/goal ranks (3-piece witnesses also exist, e.g. wFO@f2, wP@d4, bFO@a7).
     no_w_officer = "(and " + " ".join(f"(not (= p_{s} 2))" for s in range(64)) + ")"
     no_r1_r8 = "(and " + " ".join(f"(= p_{s} 0)" for s in list(range(8)) + list(range(56, 64))) + ")"
 
@@ -190,7 +192,7 @@ def check_smt_divergences() -> None:
         [
             f"(assert {no_w_officer})",
             f"(assert {no_r1_r8})",
-            "(assert (not (= end_schada_org end_ck_strict)))",
+            "(assert (and end_schada_org (not end_ck_strict)))",
             "(assert (not end_ck_naive))",
             "(assert w_pawn_can_move)",
             f"(assert (<= {total_pieces} 4))",
@@ -201,11 +203,11 @@ def check_smt_divergences() -> None:
     run_z3(
         [
             f"(assert {no_w_officer})",
-            "(assert (not (= end_ck_naive end_ck_strict)))",
+            "(assert (and end_ck_naive (not end_ck_strict)))",
             "(assert w_pawn_can_move)",
             f"(assert (<= {total_pieces} 4))",
         ],
-        "CHECK 3: Intra-Spec Trap — Joint Blockage (Naive 'remove-enemy' ENDS vs Strict CONTINUES)",
+        "CHECK 3: Intra-Spec Split — Joint Blockage (Reading A 'remove-enemy' ENDS vs Reading B CONTINUES)",
     )
 
 
@@ -286,10 +288,31 @@ def verify_opening_reachability() -> None:
         for _, dst in PATHS[s]
         if is_legal("W", s, dst)
     ]
-    assert len(board) == 32 and len(w_high_moves) == 0 and len(w_pawn_moves) >= 5
+    # Compute exact goal + tiebreak scores (2/7 per rank advanced for FO, 1/7 for O)
+    def score_tuple(side: str) -> tuple[int, int, int]:
+        goal_r = 7 if side == "W" else 0
+        goal_pts, mat_out, adv_sevenths = 0, 0, 0
+        for s, (p_side, kind, _) in board.items():
+            if p_side != side or kind not in ("FO", "O"):
+                continue
+            w = 2 if kind == "FO" else 1
+            r = s // 8
+            if r == goal_r:
+                goal_pts += w
+            else:
+                mat_out += w
+                ranks_adv = r if side == "W" else (7 - r)
+                adv_sevenths += w * ranks_adv
+        return (goal_pts, mat_out, adv_sevenths)
+
+    w_score = score_tuple("W")
+    b_score = score_tuple("B")
+    assert len(board) == 32 and len(w_high_moves) == 0 and len(w_pawn_moves) == 7
+    assert b_score > w_score and w_score == (0, 12, 0) and b_score == (0, 12, 16)
     print("  Verified at Turn 15 (White to move): 32/32 pieces alive, 0 captures, Black never crossed rank 5.")
     print(f"  -> White high-piece legal moves: {len(w_high_moves)}/8 | White pawn legal moves: {len(w_pawn_moves)} ({w_pawn_moves})")
-    print("  -> schada.org spec: GAME OVER IMMEDIATELY (Black wins on advancement tiebreak)")
+    print(f"  -> Tiebreak score (goal_pts, material_out, advancement_7ths): Black {b_score} > White {w_score} (16/7 vs 0)")
+    print("  -> schada.org spec: GAME OVER IMMEDIATELY (Black wins 16/7 to 0 on advancement tiebreak)")
     print("  -> C&K spec:        GAME CONTINUES (friendly self-block does not end the game)")
 
 

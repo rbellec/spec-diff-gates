@@ -114,8 +114,8 @@ def draw_panel(ox, oy, title, subtitle, highlights, arrows, pieces, verdict1, ve
 
     by = oy + W + 26
     o.append(f'<rect x="{f(ox)}" y="{f(by)}" width="{f(W + 12)}" height="46" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>')
-    o.append(f'<text x="{f(ox + 8)}" y="{f(by + 18)}" font-family="Helvetica, Arial, sans-serif" font-size="10.2" font-weight="bold" fill="#b91c1c">{verdict1}</text>')
-    o.append(f'<text x="{f(ox + 8)}" y="{f(by + 36)}" font-family="Helvetica, Arial, sans-serif" font-size="10.2" font-weight="bold" fill="#15803d">{verdict2}</text>')
+    o.append(f'<text x="{f(ox + 8)}" y="{f(by + 18)}" font-family="Helvetica, Arial, sans-serif" font-size="10.2" font-weight="bold" fill="#9a3412">{verdict1}</text>')
+    o.append(f'<text x="{f(ox + 8)}" y="{f(by + 36)}" font-family="Helvetica, Arial, sans-serif" font-size="10.2" font-weight="bold" fill="#1d4ed8">{verdict2}</text>')
     return "\n".join(o)
 
 
@@ -138,8 +138,8 @@ def build_svg():
                 (["f6", "g7"], "#16a34a", ""),
             ],
             pieces={"h6": ("W", "FO"), "e3": ("W", "P"), "f6": ("W", "P"), "f7": ("B", "O")},
-            verdict1="✗ schada.org (0 legal high-piece moves): GAME ENDS",
-            verdict2="✓ C&amp;K (friendly block, wP f6→g7 frees h6): CONTINUES",
+            verdict1="schada.org ('0 legal high-piece moves'): GAME ENDS",
+            verdict2="C&amp;K ('friendly block, wP f6→g7 frees h6'): CONTINUES",
         ),
         draw_panel(
             ox=378, oy=78,
